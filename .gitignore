@@ -1,0 +1,28 @@
+# IDE
+.idea/
+.vscode/
+
+# Build artifacts
+bin/
+dist/
+*.exe
+*.dll
+*.so
+*.dylib
+service
+
+# Test and coverage artifacts
+coverage
+coverage.out
+coverage_service
+*.cover
+*.test
+
+# Runtime files
+*.log
+*.pid
+server.log
+server.err
+
+# Local env
+.env

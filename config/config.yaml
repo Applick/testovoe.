@@ -1,0 +1,30 @@
+server:
+  port: ":8080"
+  read_timeout: 15s
+  write_timeout: 15s
+  shutdown_timeout: 10s
+
+mysql:
+  dsn: "app:app@tcp(localhost:3306)/taskdb?parseTime=true&multiStatements=true&charset=utf8mb4"
+  max_open_conns: 25
+  max_idle_conns: 25
+  conn_max_lifetime: 5m
+  auto_migrate: true
+
+redis:
+  addr: "localhost:6379"
+  password: ""
+  db: 0
+  ttl_seconds: 300
+
+jwt:
+  secret: "change-me-in-production"
+  ttl: 24h
+
+rate_limit:
+  requests_per_minute: 100
+
+email:
+  failure_rate: 0.2
+  timeout: 50ms
+

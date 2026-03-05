@@ -1,0 +1,58 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: task_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: taskdb
+      MYSQL_USER: app
+      MYSQL_PASSWORD: app
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "app", "-papp"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: task_redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    container_name: task_app
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_PORT: ":8080"
+      MYSQL_DSN: "app:app@tcp(mysql:3306)/taskdb?parseTime=true&multiStatements=true&charset=utf8mb4"
+      REDIS_ADDR: "redis:6379"
+      REDIS_DB: "0"
+      JWT_SECRET: "super-secret-key"
+      JWT_TTL: "24h"
+      RATE_LIMIT_RPM: "100"
+      REDIS_TTL_SECONDS: "300"
+      EMAIL_FAILURE_RATE: "0.2"
+      CONFIG_PATH: "config/config.yaml"
+    ports:
+      - "8080:8080"
+
+volumes:
+  mysql_data:
+  redis_data:
